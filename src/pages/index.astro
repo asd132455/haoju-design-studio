@@ -443,9 +443,8 @@ const videoWorks = works.filter((work) => work.category === 'video');
 
       const moveTrack = () => {
         if (!isInitialized) return;
-        const firstCard = track.children[0] as HTMLElement;
-        const cardWidth = firstCard.getBoundingClientRect().width;
         const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 0;
+        const cardWidth = (track.clientWidth - gap * 3) / 4;
         track.style.transform = `translate3d(${-currentIndex * (cardWidth + gap)}px, 0, 0)`;
       };
 
@@ -537,16 +536,22 @@ const videoWorks = works.filter((work) => work.category === 'video');
         }
       };
 
-      desktopCarousel.addEventListener('change', setCarouselMode);
-      window.addEventListener('resize', () => {
+      const syncTrackLayout = () => {
         if (!isInitialized) return;
         isMoving = false;
         queuedMoves = 0;
+        normalizeLoopPosition();
         track.style.transition = 'none';
         moveTrack();
         void track.offsetWidth;
         track.style.transition = '';
-      }, { passive: true });
+      };
+
+      desktopCarousel.addEventListener('change', setCarouselMode);
+      window.addEventListener('resize', syncTrackLayout, { passive: true });
+      if ('ResizeObserver' in window) {
+        new ResizeObserver(syncTrackLayout).observe(carousel);
+      }
       setCarouselMode();
     });
 
